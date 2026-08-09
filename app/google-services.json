@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "221898664612",
+    "project_id": "public-status-auth-123",
+    "storage_bucket": "public-status-auth-123.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:221898664612:android:09cba65272acbe38cd1431",
+        "android_client_info": {
+          "package_name": "com.example.publicstatus"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6RHBw3imED4VvSZaBeGxK0tkQYVtgi3M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
