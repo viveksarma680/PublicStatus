@@ -28,6 +28,82 @@ private fun getAvatarColor(name: String): Color {
 }
 
 @Composable
+fun StatusGroupItem(
+    userStatuses: com.example.publicstatus.data.model.UserStatuses
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = MaterialTheme.shapes.medium
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    modifier = Modifier.size(44.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
+                    color = getAvatarColor(userStatuses.userName)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = (userStatuses.userName.firstOrNull() ?: '?').toString().uppercase(),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = userStatuses.userName.split("@").firstOrNull() ?: userStatuses.userName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF1C1B1F),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            userStatuses.statuses.forEachIndexed { index, status ->
+                if (index > 0) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        thickness = 0.5.dp,
+                        color = Color(0xFFE9EDEF)
+                    )
+                }
+                
+                Column {
+                    Text(
+                        text = status.text,
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            lineHeight = 22.sp,
+                            fontSize = 15.sp
+                        ),
+                        color = Color(0xFF1C1B1F)
+                    )
+                    Text(
+                        text = formatTimestamp(status.createdAt),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFF667781),
+                        modifier = Modifier.align(Alignment.End)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun StatusItem(
     status: Status,
     isOwnStatus: Boolean,

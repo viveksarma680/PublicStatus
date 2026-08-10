@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
                                         navController.navigate("myStatuses")
                                     },
                                     onLogout = {
+                                        auth.signOut()
                                         navController.navigate("auth") {
                                             popUpTo("home") { inclusive = true }
                                         }

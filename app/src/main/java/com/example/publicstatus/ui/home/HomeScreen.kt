@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.publicstatus.data.location.LocationData
-import com.example.publicstatus.ui.component.StatusItem
+import com.example.publicstatus.ui.component.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -145,11 +145,9 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         contentPadding = PaddingValues(bottom = 80.dp)
                     ) {
-                        items(viewModel.statuses, key = { it.statusId }) { status ->
-                            StatusItem(
-                                status = status,
-                                isOwnStatus = false,
-                                onDelete = {}
+                        items(viewModel.groupedStatuses, key = { it.userId }) { userGroup ->
+                            StatusGroupItem(
+                                userStatuses = userGroup
                             )
                         }
                     }

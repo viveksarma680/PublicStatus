@@ -16,3 +16,9 @@ data class Status(
     val createdAt: Timestamp? = null,
     val expiresAt: Timestamp? = null
 )
+
+data class UserStatuses(
+    val userId: String,
+    val userName: String,
+    val statuses: List<Status>
+)

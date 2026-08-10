@@ -19,10 +19,19 @@ class MyStatusesViewModel : ViewModel() {
     var statuses by mutableStateOf<List<Status>>(emptyList())
         private set
 
+    var userEmail by mutableStateOf("")
+        private set
+
+    var userName by mutableStateOf("")
+        private set
+
     var isLoading by mutableStateOf(false)
         private set
 
     init {
+        val user = auth.currentUser
+        userEmail = user?.email ?: ""
+        userName = user?.displayName ?: ""
         fetchMyStatuses()
     }
 

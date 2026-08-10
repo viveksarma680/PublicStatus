@@ -30,6 +30,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     var statuses by mutableStateOf<List<Status>>(emptyList())
         private set
 
+    var groupedStatuses by mutableStateOf<List<com.example.publicstatus.data.model.UserStatuses>>(emptyList())
+        private set
+
     var isLoading by mutableStateOf(false)
         private set
 
@@ -137,7 +140,18 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 }
 
                 if (value != null) {
-                    statuses = value.toObjects(Status::class.java)
+                    val rawStatuses = value.toObjects(Status::class.java)
+                    statuses = rawStatuses
+                    
+                    groupedStatuses = rawStatuses.groupBy { it.userId }
+                        .map { (userId, userStatuses) ->
+                            com.example.publicstatus.data.model.UserStatuses(
+                                userId = userId,
+                                userName = userStatuses.firstOrNull()?.userName ?: "Unknown",
+                                statuses = userStatuses.sortedByDescending { it.createdAt }
+                            )
+                        }
+                        .sortedByDescending { it.statuses.firstOrNull()?.createdAt }
                 }
             }
     }
