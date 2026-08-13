@@ -3,6 +3,7 @@ package com.example.publicstatus.ui.component
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,6 +26,78 @@ private val AvatarColors = listOf(
 private fun getAvatarColor(name: String): Color {
     val index = name.hashCode().let { if (it < 0) -it else it } % AvatarColors.size
     return AvatarColors[index]
+}
+
+@Composable
+fun EmptyStatusesState(city: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = 40.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        // Simple illustration using icons
+        Box(
+            modifier = Modifier
+                .size(200.dp)
+                .padding(bottom = 24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            // Background city-like shapes or icon
+            Icon(
+                imageVector = Icons.Default.LocationCity,
+                contentDescription = null,
+                modifier = Modifier.size(120.dp),
+                tint = Color(0xFFD1F4CC).copy(alpha = 0.8f)
+            )
+            // Some "clouds" using simple circles
+            Surface(
+                modifier = Modifier.size(40.dp).offset(x = (-60).dp, y = (-20).dp),
+                shape = androidx.compose.foundation.shape.CircleShape,
+                color = Color(0xFFE9EDEF).copy(alpha = 0.5f)
+            ) {}
+            Surface(
+                modifier = Modifier.size(30.dp).offset(x = 50.dp, y = 20.dp),
+                shape = androidx.compose.foundation.shape.CircleShape,
+                color = Color(0xFFE9EDEF).copy(alpha = 0.5f)
+            ) {}
+            
+            // Floating chat bubble
+            Surface(
+                modifier = Modifier
+                    .size(60.dp)
+                    .offset(x = 20.dp, y = (-40).dp),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                color = Color(0xFF67CBB0)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text("...", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                }
+            }
+        }
+
+        Text(
+            text = "No public statuses yet in $city",
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp
+            ),
+            color = Color(0xFF1C1B1F),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 32.dp)
+        )
+        
+        Spacer(modifier = Modifier.height(8.dp))
+        
+        Text(
+            text = "Be the first person to share what's happening in your city.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color(0xFF667781),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 48.dp)
+        )
+    }
 }
 
 @Composable
@@ -77,12 +150,12 @@ fun StatusGroupItem(
                 if (index > 0) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
-                        thickness = 0.5.dp,
-                        color = Color(0xFFE9EDEF)
+                        thickness = 1.dp,
+                        color = Color(0xFFD9DEE1)
                     )
                 }
                 
-                Column {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = status.text,
                         style = MaterialTheme.typography.bodyLarge.copy(
@@ -91,6 +164,7 @@ fun StatusGroupItem(
                         ),
                         color = Color(0xFF1C1B1F)
                     )
+                    Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = formatTimestamp(status.createdAt),
                         style = MaterialTheme.typography.labelSmall,

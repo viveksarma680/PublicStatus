@@ -1,6 +1,5 @@
 package com.example.publicstatus.ui.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -132,13 +131,7 @@ fun HomeScreen(
                 }
             } else if (viewModel.selectedCity.isNotEmpty()) {
                 if (viewModel.statuses.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            "No statuses found in ${viewModel.selectedCity}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF667781)
-                        )
-                    }
+                    EmptyStatusesState(city = viewModel.selectedCity)
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),

@@ -40,7 +40,11 @@ class AddStatusViewModel : ViewModel() {
         }
 
         val now = Timestamp.now()
-        val expiresAt = Timestamp(java.util.Date(now.toDate().time + 15* 60 * 1000))
+//        val expiresAt = Timestamp(java.util.Date(now.toDate().time + 15* 60 * 1000))
+
+        val expiresAt = Timestamp(
+            java.util.Date(now.toDate().time + 24 * 60 * 60 * 1000)
+        )
 
         isLoading = true
         val status = Status(

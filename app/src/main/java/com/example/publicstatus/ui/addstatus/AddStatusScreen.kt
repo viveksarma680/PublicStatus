@@ -1,9 +1,11 @@
 package com.example.publicstatus.ui.addstatus
 
 import android.app.Activity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -56,68 +58,98 @@ fun AddStatusScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(Color(0xFFF7F8FA))
                 .padding(padding)
-                .padding(24.dp)
+                .padding(20.dp)
         ) {
             Surface(
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                shape = MaterialTheme.shapes.small
+                color = Color(0xFFD1F4CC),
+                shape = MaterialTheme.shapes.medium
             ) {
-                Text(
-                    text = "Posting in $city, $state",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                )
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.LocationOn,
+                        contentDescription = null,
+                        tint = Color(0xFF075E54),
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Posting in $city, $state",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = Color(0xFF075E54),
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            TextField(
-                value = viewModel.text,
-                onValueChange = { viewModel.updateText(it) },
-                placeholder = { 
-                    Text(
-                        "What's happening?", 
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = Color(0xFF667781).copy(alpha = 0.5f)
-                    ) 
-                },
+            Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color.Transparent,
-                    unfocusedBorderColor = Color.Transparent,
-                    disabledBorderColor = Color.Transparent,
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent
-                ),
-                textStyle = MaterialTheme.typography.headlineSmall.copy(
-                    lineHeight = 32.sp
-                ),
-                enabled = !viewModel.isLoading
-            )
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFCCCCCC)),
+                shape = MaterialTheme.shapes.medium,
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            ) {
+                TextField(
+                    value = viewModel.text,
+                    onValueChange = { viewModel.updateText(it) },
+                    placeholder = { 
+                        Text(
+                            "What's happening?", 
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Color(0xFF667781).copy(alpha = 0.6f)
+                        ) 
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent,
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent
+                    ),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        lineHeight = 24.sp
+                    ),
+                    enabled = !viewModel.isLoading
+                )
+            }
 
             if (viewModel.error != null) {
                 Text(
                     text = viewModel.error!!,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(bottom = 16.dp)
+                    modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
                 )
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             Button(
                 onClick = { viewModel.publishStatus(state, city, onSuccess) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
+                    .height(54.dp),
                 enabled = !viewModel.isLoading && viewModel.text.isNotBlank(),
-                shape = androidx.compose.foundation.shape.CircleShape,
+                shape = MaterialTheme.shapes.medium,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF075E54),
-                    contentColor = Color.White
+                    containerColor = Color(0xFF00A884), // WhatsApp vibrant green
+                    contentColor = Color.White,
+                    disabledContainerColor = Color(0xFFE9EDEF),
+                    disabledContentColor = Color(0xFF667781)
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 2.dp,
+                    pressedElevation = 0.dp,
+                    disabledElevation = 0.dp
                 )
             ) {
                 if (viewModel.isLoading) {
