@@ -78,7 +78,7 @@ fun EmptyStatusesState(city: String) {
         }
 
         Text(
-            text = "No public statuses yet in $city",
+            text = "No Public statuses yet in $city",
             style = MaterialTheme.typography.titleMedium.copy(
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp

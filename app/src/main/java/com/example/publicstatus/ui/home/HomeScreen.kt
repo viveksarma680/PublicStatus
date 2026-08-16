@@ -1,5 +1,6 @@
 package com.example.publicstatus.ui.home
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -7,12 +8,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,6 +31,15 @@ fun HomeScreen(
     onLogout: () -> Unit
 ) {
     var showMenu by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var wasRefreshing by remember { mutableStateOf(false) }
+
+    LaunchedEffect(viewModel.isLoading) {
+        if (wasRefreshing && !viewModel.isLoading) {
+            Toast.makeText(context, "Refreshed", Toast.LENGTH_SHORT).show()
+        }
+        wasRefreshing = viewModel.isLoading
+    }
 
     Scaffold(
         topBar = {
@@ -43,9 +54,6 @@ fun HomeScreen(
                 actions = {
                     IconButton(onClick = onViewMyStatuses) {
                         Icon(Icons.Default.AccountCircle, contentDescription = "My Statuses")
-                    }
-                    IconButton(onClick = { viewModel.refresh() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Refresh")
                     }
                     IconButton(onClick = { showMenu = true }) {
                         Icon(Icons.Default.MoreVert, contentDescription = "More")
@@ -125,33 +133,39 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            if (viewModel.isInitialLoading || viewModel.isLoading) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = Color(0xFF075E54), strokeWidth = 3.dp)
-                }
-            } else if (viewModel.selectedCity.isNotEmpty()) {
-                if (viewModel.statuses.isEmpty()) {
-                    EmptyStatusesState(city = viewModel.selectedCity)
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        contentPadding = PaddingValues(bottom = 80.dp)
-                    ) {
-                        items(viewModel.groupedStatuses, key = { it.userId }) { userGroup ->
-                            StatusGroupItem(
-                                userStatuses = userGroup
-                            )
+            PullToRefreshBox(
+                isRefreshing = viewModel.isLoading,
+                onRefresh = { viewModel.refresh() },
+                modifier = Modifier.fillMaxSize()
+            ) {
+                if (viewModel.isInitialLoading || (viewModel.isLoading && viewModel.statuses.isEmpty())) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = Color(0xFF075E54), strokeWidth = 3.dp)
+                    }
+                } else if (viewModel.selectedCity.isNotEmpty()) {
+                    if (viewModel.statuses.isEmpty()) {
+                        EmptyStatusesState(city = viewModel.selectedCity)
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            contentPadding = PaddingValues(bottom = 80.dp)
+                        ) {
+                            items(viewModel.groupedStatuses, key = { it.userId }) { userGroup ->
+                                StatusGroupItem(
+                                    userStatuses = userGroup
+                                )
+                            }
                         }
                     }
-                }
-            } else {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        "Select a location to see what's happening",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF667781)
-                    )
+                } else {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(
+                            "Select a location to see what's happening",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color(0xFF667781)
+                        )
+                    }
                 }
             }
         }

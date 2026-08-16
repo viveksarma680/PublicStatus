@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.publicstatus.data.location.LocationData
 import com.example.publicstatus.data.model.Status
 import com.google.firebase.auth.ktx.auth
@@ -12,6 +13,8 @@ import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val db = Firebase.firestore
@@ -130,8 +133,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             .whereGreaterThan("expiresAt", com.google.firebase.Timestamp.now())
             .orderBy("expiresAt", Query.Direction.DESCENDING)
             .addSnapshotListener { value, error ->
-                isLoading = false
-                onComplete?.invoke()
+                viewModelScope.launch {
+                    // Small delay to ensure the refresh animation is visible
+                    delay(800)
+                    isLoading = false
+                    onComplete?.invoke()
+                }
                 
                 if (error != null) {
                     android.util.Log.e("HomeViewModel", "Firestore Error: ${error.message}")
